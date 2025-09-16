@@ -1,0 +1,445 @@
+basePath: /api
+definitions:
+  user-record-app_internal_api_dto_request.ForgotPasswordRequest:
+    properties:
+      email:
+        type: string
+        example: phi.dv1996@gmail.com
+    required:
+    - email
+    type: object
+  user-record-app_internal_api_dto_request.LoginRequest:
+    properties:
+      email:
+        type: string
+        example: phi.dv1996@gmail.com
+      password:
+        minLength: 6
+        type: string
+        example: P@ssword123
+    required:
+    - email
+    - password
+    type: object
+  user-record-app_internal_api_dto_request.RegisterRequest:
+    properties:
+      email:
+        type: string
+        example: phi.dv1996@gmail.com
+      name:
+        type: string
+        example: Phi
+      password:
+        minLength: 6
+        type: string
+        example: P@ssword123
+    required:
+    - email
+    - name
+    - password
+    type: object
+  user-record-app_internal_api_dto_request.ResetPasswordRequest:
+    properties:
+      new_password:
+        type: string
+        example: P@ssword123
+      token:
+        type: string
+        example: eyJ1c2VyX2lkIjoiMGNhODgxMTQtNmJjNS00OTgwLWIzNjQtZjY5NzgwYzJlZjAyIiwiZW1haWwiOiJwaGkuZHYxOTk2QGdtYWlsLmNvbSIsImV4cCI6MTc1NTc4MTcwMCwiaWF0IjoxNzU1Njk1MzAwfQ
+    required:
+    - new_password
+    - token
+    type: object
+  user-record-app_internal_api_dto_request.UpdateUserRequest:
+    properties:
+      name:
+        type: string
+        example: Phi
+      password:
+        type: string
+        example: P@ssword123
+    type: object
+  user-record-app_internal_api_dto_response.CommonResponse:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/user-record-app_internal_api_dto_response.ErrorResponse'
+    type: object
+  user-record-app_internal_api_dto_response.ErrorResponse:
+    properties:
+      code:
+        type: integer
+      errors:
+        items:
+          $ref: '#/definitions/user-record-app_internal_api_dto_response.FieldError'
+        type: array
+    type: object
+  user-record-app_internal_api_dto_response.FieldError:
+    properties:
+      field:
+        type: string
+      message:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: API documentation for User Records App
+  title: User Records API
+  version: "1.0"
+paths:
+  /auth/forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Send reset link to email
+      parameters:
+      - description: Forgot password payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/user-record-app_internal_api_dto_request.ForgotPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      summary: Request password reset
+      tags:
+      - auth
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return JWT token
+      parameters:
+      - description: Login payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/user-record-app_internal_api_dto_request.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      summary: Login
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      description: Logout current user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Logout
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account
+      parameters:
+      - description: Register payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/user-record-app_internal_api_dto_request.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      summary: Register a new user
+      tags:
+      - auth
+  /auth/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: Reset password using token
+      parameters:
+      - description: Reset password payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/user-record-app_internal_api_dto_request.ResetPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      summary: Reset password
+      tags:
+      - auth
+  /user:
+    get:
+      parameters:
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        name: size
+        type: integer
+      - description: Sort field
+        in: query
+        name: sort
+        type: string
+      - description: Sort order
+        in: query
+        name: order
+        type: string
+      - description: Filter
+        in: query
+        name: filter
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      security:
+      - BearerAuth: []
+      summary: List users
+      tags:
+      - user
+    post:
+      consumes:
+      - application/json
+      description: Create a new user (admin-only)
+      parameters:
+      - description: Create user payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/user-record-app_internal_api_dto_request.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      security:
+      - BearerAuth: []
+      summary: Create user
+      tags:
+      - user
+  /user-log:
+    get:
+      description: List user logs with cursor pagination
+      parameters:
+      - description: From timestamp (RFC3339 or date)
+        in: query
+        name: from
+        type: string
+      - description: To timestamp
+        in: query
+        name: to
+        type: string
+      - description: Limit
+        in: query
+        name: limit
+        type: integer
+      - description: Ascending order
+        in: query
+        name: asc
+        type: boolean
+      - description: Event filter
+        in: query
+        name: event
+        type: string
+      - description: Page token
+        in: query
+        name: page_token
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      security:
+      - BearerAuth: []
+      summary: List user logs
+      tags:
+      - user-log
+  /user/{id}:
+    delete:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete user by ID
+      tags:
+      - user
+    get:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      security:
+      - BearerAuth: []
+      summary: Get user by ID
+      tags:
+      - user
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update user payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/user-record-app_internal_api_dto_request.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      security:
+      - BearerAuth: []
+      summary: Update user by ID
+      tags:
+      - user
+  /user/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/user-record-app_internal_api_dto_response.CommonResponse'
+      security:
+      - BearerAuth: []
+      summary: Get current user profile
+      tags:
+      - user
+securityDefinitions:
+  BearerAuth:
+    description: Enter the token with the Bearer prefix, e.g. "Bearer <token>"
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

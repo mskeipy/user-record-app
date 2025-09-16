@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Logs - User Records App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script defer src="/app/app.js"></script>
+  <style>body{background:#f6f7fb}</style>
+</head>
+<body>
+  <header class="navbar bg-white border-bottom shadow-sm">
+    <div class="container d-flex justify-content-between">
+      <div class="fw-semibold">My Action Logs</div>
+      <div class="d-flex gap-3 align-items-center">
+        <a href="/app/dashboard.html" class="link-secondary">Home</a>
+        <button id="btn_logout" class="btn btn-outline-danger btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container py-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body d-flex gap-2 align-items-center">
+        <select id="log_event" class="form-select hidden d-none" style="max-width:200px">
+          <option value="">All</option>
+          <option>LOGIN</option>
+          <option>CREATE</option>
+          <option>UPDATE</option>
+          <option>DELETE</option>
+        </select>
+        <button id="btn_reload" class="btn btn-primary d-none">Reload</button>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead><tr><th>Time</th><th>Event</th><th>Data</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-end">
+          <button id="btn_next" class="btn btn-outline-secondary">Next</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    window.addEventListener('DOMContentLoaded', function(){
+      const api = window.AppAPI;
+      if(!localStorage.getItem('token')) { location.href='/app/'; return; }
+      document.getElementById('btn_logout').onclick=()=>{localStorage.removeItem('token'); location.href='/app/';};
+
+      let token=''; const limit=20;
+      async function load(reset=false){
+        if(reset) token='';
+        const event = document.getElementById('log_event').value;
+        const res = await api.listMyLogs({ limit, event, page_token: token });
+        const tbody=document.getElementById('tbody'); tbody.innerHTML='';
+        res.data.data.forEach(l=>{
+          const tr=document.createElement('tr'); tr.innerHTML=`<td>${l.timestamps}</td><td>${l.event}</td><td>${l.data}</td>`; tbody.appendChild(tr);
+        });
+        token = res.pagination.next_page_token || '';
+        document.getElementById('btn_next').disabled = token === '';
+      }
+      document.getElementById('btn_next').onclick=()=>load(false);
+      document.getElementById('btn_reload').onclick=()=>load(true);
+      load(true);
+    });
+  </script>
+</body>
+</html>
+
+
